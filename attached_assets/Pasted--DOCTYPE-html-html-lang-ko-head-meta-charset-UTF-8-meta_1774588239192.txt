@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign AI</title>
+<style>
+  :root {
+    --bg:#0f1117;--surface:#1a1d27;--surface2:#22263a;--border:#2e3347;
+    --accent:#6c63ff;--accent2:#00d4aa;--accent3:#ff6b6b;--text:#e8eaf6;--muted:#8b90a0;--r:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;min-height:100vh;}
+  .nav{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;height:56px;position:sticky;top:0;z-index:100;}
+  .logo{font-weight:900;font-size:16px;color:var(--accent);margin-right:32px;}
+  .logo span{color:var(--accent2);}
+  .tab{padding:0 20px;height:56px;background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);cursor:pointer;font-size:14px;font-weight:700;transition:.2s;font-family:inherit;}
+  .tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+  .panel{display:none;padding:28px 24px;max-width:1100px;margin:0 auto;}
+  .panel.on{display:block;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:18px;}
+  .ct{font-size:15px;font-weight:700;margin-bottom:14px;}
+  label{font-size:11px;color:var(--muted);font-weight:700;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px;}
+  input,textarea,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:14px;padding:10px 13px;outline:none;transition:border .2s;font-family:inherit;}
+  input:focus,textarea:focus{border-color:var(--accent);}
+  textarea{resize:vertical;min-height:90px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+  .ig{margin-bottom:14px;}
+  .urow{display:flex;gap:8px;}
+  .urow input{flex:1;}
+  .btn{padding:10px 20px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:700;transition:.2s;font-family:inherit;}
+  .btn-p{background:var(--accent);color:#fff;}
+  .btn-p:hover{background:#5a52e0;}
+  .btn-s{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+  .btn-s:hover{border-color:var(--accent);color:var(--accent);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;}
+  .brow{display:flex;gap:10px;flex-wrap:wrap;}
+  .pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;}
+  .pill{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-size:12px;cursor:pointer;transition:.2s;font-weight:600;}
+  .pill.on,.pill:hover{border-color:var(--accent);color:var(--accent);background:rgba(108,99,255,.12);}
+  .loading{display:flex;align-items:center;gap:12px;padding:24px;color:var(--muted);font-size:14px;}
+  .spin{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  /* QA */
+  .score-bar{display:flex;align-items:center;gap:16px;padding:16px 20px;background:var(--surface2);border-radius:10px;margin-bottom:18px;flex-wrap:wrap;}
+  .score-num{font-size:40px;font-weight:900;line-height:1;}
+  .score-lbl{font-size:12px;color:var(--muted);}
+  .sbd{display:flex;gap:18px;}
+  .sst .val{font-size:20px;font-weight:800;}
+  .sst .lbl{font-size:11px;color:var(--muted);}
+  .qs-title{font-size:12px;font-weight:700;color:var(--accent2);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.5px;}
+  .qi{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;border-radius:8px;margin-bottom:5px;font-size:13px;line-height:1.5;}
+  .qi.pass{background:rgba(0,212,170,.07);border:1px solid rgba(0,212,170,.2);}
+  .qi.fail{background:rgba(255,107,107,.07);border:1px solid rgba(255,107,107,.2);}
+  .qi.warn{background:rgba(255,193,7,.07);border:1px solid rgba(255,193,7,.2);}
+  .qi.info{background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.2);}
+  .qb{font-size:10px;font-weight:800;padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+  .bp{background:var(--accent2);color:#000;}
+  .bf{background:var(--accent3);color:#fff;}
+  .bw{background:#ffc107;color:#000;}
+  .bi{background:var(--accent);color:#fff;}
+  /* WBS */
+  .twrap{overflow-x:auto;margin-bottom:20px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;min-width:720px;}
+  thead th{background:var(--surface2);color:var(--muted);font-size:11px;font-weight:700;padding:9px 11px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;text-transform:uppercase;letter-spacing:.4px;}
+  tbody td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top;}
+  tbody tr:hover td{background:rgba(255,255,255,.02);}
+  .ccat td{background:var(--surface2);font-weight:700;color:var(--accent);font-size:12px;}
+  .bp2{display:inline-block;padding:2px 7px;border-radius:4px;background:rgba(108,99,255,.15);color:var(--accent);font-size:11px;font-weight:600;margin:1px;}
+  /* gantt */
+  .gwrap{overflow-x:auto;}
+  .g-hdr{display:flex;margin-bottom:3px;}
+  .g-lc{width:200px;flex-shrink:0;font-size:10px;color:var(--muted);padding:3px 8px;font-weight:700;}
+  .g-dates{display:flex;flex:1;}
+  .g-dc{flex:1;min-width:32px;text-align:center;font-size:10px;color:var(--muted);padding:3px 2px;border-left:1px solid var(--border);}
+  .g-dc.we{background:rgba(255,255,255,.02);}
+  .g-row{display:flex;align-items:center;height:30px;border-bottom:1px solid rgba(255,255,255,.04);}
+  .g-row:hover{background:rgba(255,255,255,.02);}
+  .g-rl{width:200px;flex-shrink:0;padding:0 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .g-rl.cat{color:var(--accent);font-weight:700;font-size:11px;}
+  .g-rb{display:flex;flex:1;height:100%;align-items:center;position:relative;}
+  .g-d{flex:1;min-width:32px;height:100%;border-left:1px solid rgba(255,255,255,.04);}
+  .g-d.we{background:rgba(255,255,255,.015);}
+  .g-bar{height:16px;border-radius:3px;position:absolute;display:flex;align-items:center;padding:0 5px;font-size:10px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .itab{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;font-size:13px;font-weight:600;transition:.2s;font-family:inherit;}
+  .itab.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+  .rh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+  .rt{font-size:16px;font-weight:700;}
+  .cbtn{padding:6px 13px;border-radius:6px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);cursor:pointer;font-size:12px;font-weight:600;transition:.2s;}
+  .cbtn:hover{border-color:var(--accent2);color:var(--accent2);}
+  @media(max-width:600px){.row2,.row3{grid-template-columns:1fr;}.panel{padding:18px 14px;}.g-lc,.g-rl{width:130px;}}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="logo">Campaign<span>AI</span></div>
+  <button class="tab on" onclick="switchTab('qa',this)">🔍 QA 분석</button>
+  <button class="tab" onclick="switchTab('wbs',this)">📊 WBS 생성</button>
+</nav>
+
+<!-- QA -->
+<div id="qa" class="panel on">
+  <div class="card">
+    <div class="ct">🔍 랜딩페이지 QA 분석</div>
+    <div class="ig">
+      <label>분석할 URL</label>
+      <div class="urow">
+        <input id="q-url" type="url" placeholder="https://example.com/landing">
+        <button class="btn btn-p" id="qa-btn" onclick="runQA()">분석 시작</button>
+      </div>
+    </div>
+    <div class="ig">
+      <label>추가 컨텍스트 (선택)</label>
+      <textarea id="q-ctx" placeholder="예: 뷰티 브랜드 신제품 런칭 캠페인 랜딩페이지. 주요 CTA는 '지금 구매하기'. GTM 설치됨." style="min-height:65px;"></textarea>
+    </div>
+    <div>
+      <label>QA 체크 항목 (복수 선택)</label>
+      <div class="pills" id="qpills">
+        <div class="pill on" data-v="페이지 구조">페이지 구조</div>
+        <div class="pill on" data-v="CTA 버튼">CTA 버튼</div>
+        <div class="pill on" data-v="폼/입력">폼/입력</div>
+        <div class="pill on" data-v="트래킹/GA">트래킹/GA</div>
+        <div class="pill on" data-v="모바일 최적화">모바일 최적화</div>
+        <div class="pill on" data-v="SEO 기본">SEO 기본</div>
+        <div class="pill on" data-v="성능/속도">성능/속도</div>
+        <div class="pill on" data-v="UX/접근성">UX/접근성</div>
+      </div>
+    </div>
+  </div>
+  <div id="qa-out"></div>
+</div>
+
+<!-- WBS -->
+<div id="wbs" class="panel">
+  <div class="card">
+    <div class="ct">📋 캠페인 WBS 생성</div>
+    <div class="ig">
+      <label>템플릿 선택</label>
+      <div class="pills" id="tpls">
+        <div class="pill on" data-tpl="신제품 런칭">🚀 신제품 런칭</div>
+        <div class="pill" data-tpl="프로모션/할인">💸 프로모션/할인</div>
+        <div class="pill" data-tpl="브랜드 캠페인">🎨 브랜드 캠페인</div>
+        <div class="pill" data-tpl="CRM 캠페인">📧 CRM 캠페인</div>
+        <div class="pill" data-tpl="이벤트 캠페인">🎪 이벤트 캠페인</div>
+      </div>
+    </div>
+    <div class="row2">
+      <div><label>캠페인명</label><input id="w-name" placeholder="봄 신제품 런칭 캠페인"></div>
+      <div><label>브랜드/상품</label><input id="w-brand" placeholder="더마클리닉 글로우 세럼"></div>
+    </div>
+    <div class="row3">
+      <div><label>캠페인 시작일</label><input id="w-s" type="date"></div>
+      <div><label>본 런칭일</label><input id="w-l" type="date"></div>
+      <div><label>종료일</label><input id="w-e" type="date"></div>
+    </div>
+    <div class="row2">
+      <div><label>팀원 (쉼표 구분)</label><input id="w-team" placeholder="벨라, 브래드, 주드, 체서, 헤이드"></div>
+      <div><label>주요 채널</label><input id="w-ch" placeholder="메타 광고, CRM, 랜딩페이지, SNS"></div>
+    </div>
+    <div class="ig">
+      <label>캠페인 개요</label>
+      <textarea id="w-ov" placeholder="예: 뷰티 브랜드 봄 신제품 출시. 프리런칭 1주 + 본런칭 2주. CRM 타겟 발송 + 랜딩페이지 + 메타 광고 집행."></textarea>
+    </div>
+    <div class="brow">
+      <button class="btn btn-p" id="wbs-btn" onclick="runWBS()">WBS 생성</button>
+      <button class="btn btn-s" onclick="fillSample()">샘플 채우기</button>
+    </div>
+  </div>
+  <div id="wbs-out"></div>
+</div>
+
+<script>
+// tab
+function switchTab(id, el) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+
+// pill toggle
+document.querySelectorAll('.pills').forEach(c=>{
+  c.addEventListener('click',e=>{
+    const p=e.target.closest('.pill'); if(!p) return;
+    if(c.id==='tpls'){c.querySelectorAll('.pill').forEach(x=>x.classList.remove('on'));p.classList.add('on');}
+    else p.classList.toggle('on');
+  });
+});
+
+// default dates
+(()=>{
+  const f=d=>d.toISOString().split('T')[0], t=new Date();
+  const s=new Date(t),l=new Date(t),e=new Date(t);
+  s.setDate(t.getDate()-3); l.setDate(t.getDate()+4); e.setDate(t.getDate()+18);
+  document.getElementById('w-s').value=f(s);
+  document.getElementById('w-l').value=f(l);
+  document.getElementById('w-e').value=f(e);
+})();
+
+function fillSample(){
+  document.getElementById('w-name').value='봄 신제품 런칭 캠페인';
+  document.getElementById('w-brand').value='더마클리닉 글로우 세럼';
+  document.getElementById('w-team').value='벨라, 브래드, 주드, 체서, 헤이드, 차지오';
+  document.getElementById('w-ch').value='메타 광고, CRM, 랜딩페이지, 인스타그램';
+  document.getElementById('w-ov').value='뷰티 브랜드 봄 신제품 글로우 세럼 출시 캠페인. 프리런칭 1주간 CRM 타겟 발송 및 랜딩페이지 프리런칭 버전 운영. 본런칭 2주간 메타 광고 + CRM 풀발송 + SNS 콘텐츠 집행.';
+}
+
+// ── API call ──────────────────────────────────────────
+async function callClaude(prompt) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-20250514",
+      max_tokens:1000,
+      messages:[{role:"user",content:prompt}]
+    })
+  });
+  if(!r.ok) throw new Error(`API Error: ${r.status}`);
+  const d = await r.json();
+  const text = d.content.filter(i=>i.type==='text').map(i=>i.text).join('');
+  return text.replace(/```json\n?|```\n?/g,'').trim();
+}
+
+// ── QA ───────────────────────────────────────────────
+async function runQA(){
+  const url = document.getElementById('q-url').value.trim();
+  if(!url){alert('URL을 입력해주세요');return;}
+  const ctx = document.getElementById('q-ctx').value.trim();
+  const checks = [...document.querySelectorAll('#qpills .pill.on')].map(p=>p.dataset.v).join(', ');
+  const btn = document.getElementById('qa-btn');
+  btn.disabled=true; btn.textContent='분석 중...';
+  document.getElementById('qa-out').innerHTML='<div class="loading"><div class="spin"></div><span>AI가 랜딩페이지를 분석하고 있습니다...</span></div>';
+
+  const prompt=`당신은 디지털 마케팅 랜딩페이지 QA 전문가입니다.
+URL: ${url}
+컨텍스트: ${ctx||'없음'}
+체크항목: ${checks}
+
+URL에 직접 접근이 불가능할 수 있으므로, URL 구조·도메인·경로 패턴과 컨텍스트를 바탕으로 전문가적 추론으로 분석하세요.
+
+아래 JSON만 반환하세요 (코드블록, 설명 없이):
+{"score":85,"summary":"전체 요약","pass_count":10,"fail_count":2,"warn_count":3,"priority_fixes":["수정1","수정2","수정3"],"sections":[{"title":"섹션명","emoji":"🎯","items":[{"status":"pass","label":"항목명","detail":"상세설명"}]}]}
+
+status는 pass/fail/warn/info 중 하나. 각 체크항목마다 섹션 생성. 총 20개 이상 항목 포함.`;
+
+  try{
+    const json = await callClaude(prompt);
+    const d = JSON.parse(json);
+    window._qa=d;
+    renderQA(d,url);
+  }catch(e){
+    document.getElementById('qa-out').innerHTML=`<div class="card" style="color:var(--accent3)">오류: ${e.message}<br><small style="color:var(--muted);margin-top:6px;display:block">콘솔에서 자세한 오류를 확인하세요</small></div>`;
+    console.error(e);
+  }finally{btn.disabled=false;btn.textContent='분석 시작';}
+}
+
+function renderQA(d,url){
+  const sc=d.score>=80?'var(--accent2)':d.score>=60?'#ffc107':'var(--accent3)';
+  let h=`<div class="card">
+  <div class="rh">
+    <div class="rt">📋 QA 리포트 — <span style="color:var(--muted);font-size:12px;font-weight:400">${url}</span></div>
+    <button class="cbtn" onclick="copyQA()">📋 복사</button>
+  </div>
+  <div class="score-bar">
+    <div><div class="score-num" style="color:${sc}">${d.score}</div><div class="score-lbl">종합 점수</div></div>
+    <div style="flex:1;font-size:13px;padding:0 12px">${d.summary}</div>
+    <div class="sbd">
+      <div class="sst"><div class="val" style="color:var(--accent2)">${d.pass_count}</div><div class="lbl">통과</div></div>
+      <div class="sst"><div class="val" style="color:#ffc107">${d.warn_count}</div><div class="lbl">경고</div></div>
+      <div class="sst"><div class="val" style="color:var(--accent3)">${d.fail_count}</div><div class="lbl">실패</div></div>
+    </div>
+  </div>`;
+  if(d.priority_fixes?.length){
+    h+=`<div class="qs-title">⚡ 즉시 수정 필요</div>`;
+    d.priority_fixes.forEach((f,i)=>h+=`<div class="qi fail"><span class="qb bf">${i+1}순위</span><span>${f}</span></div>`);
+  }
+  d.sections.forEach(s=>{
+    h+=`<div class="qs-title">${s.emoji} ${s.title}</div>`;
+    s.items.forEach(it=>{
+      const bm={pass:'bp',fail:'bf',warn:'bw',info:'bi'};
+      const lm={pass:'통과',fail:'실패',warn:'경고',info:'정보'};
+      h+=`<div class="qi ${it.status}"><span class="qb ${bm[it.status]}">${lm[it.status]}</span><div><strong>${it.label}</strong><br><span style="color:var(--muted)">${it.detail}</span></div></div>`;
+    });
+  });
+  h+=`</div>`;
+  document.getElementById('qa-out').innerHTML=h;
+}
+
+function copyQA(){
+  if(!window._qa)return;
+  const d=window._qa;
+  let t=`QA 리포트\n점수: ${d.score}/100\n${d.summary}\n\n`;
+  d.sections.forEach(s=>{t+=`[${s.title}]\n`;s.items.forEach(i=>t+=`  [${i.status.toUpperCase()}] ${i.label}: ${i.detail}\n`);t+='\n';});
+  navigator.clipboard.writeText(t).then(()=>{const b=document.querySelector('.cbtn');b.textContent='✅ 복사됨';setTimeout(()=>b.textContent='📋 복사',2000);});
+}
+
+// ── WBS ──────────────────────────────────────────────
+async function runWBS(){
+  const name=document.getElementById('w-name').value.trim();
+  const start=document.getElementById('w-s').value;
+  const end=document.getElementById('w-e').value;
+  if(!name||!start||!end){alert('캠페인명, 시작일, 종료일을 입력해주세요');return;}
+  const brand=document.getElementById('w-brand').value.trim();
+  const launch=document.getElementById('w-l').value;
+  const team=document.getElementById('w-team').value.trim();
+  const ch=document.getElementById('w-ch').value.trim();
+  const ov=document.getElementById('w-ov').value.trim();
+  const tpl=document.querySelector('#tpls .pill.on')?.dataset.tpl||'신제품 런칭';
+  const btn=document.getElementById('wbs-btn');
+  btn.disabled=true;btn.textContent='생성 중...';
+  document.getElementById('wbs-out').innerHTML='<div class="loading"><div class="spin"></div><span>WBS를 생성하고 있습니다...</span></div>';
+
+  const prompt=`당신은 디지털 마케팅 캠페인 PM 전문가입니다.
+캠페인명:${name} / 브랜드:${brand} / 유형:${tpl}
+기간: ${start} ~ ${end} / 런칭일: ${launch||'미정'}
+팀원:${team} / 채널:${ch}
+개요:${ov}
+
+업로드된 WBS 이미지처럼 1.캠페인기획, 2.랜딩페이지기획, 3.디자인, 4.개발, 5.CRM, 6.광고운영 카테고리로 구성하세요.
+
+아래 JSON만 반환 (코드블록,설명 없이):
+{"title":"WBS 제목","period":"기간 요약","categories":[{"id":"1","name":"카테고리명","emoji":"🚀","tasks":[{"id":"1-1","main":"메인태스크","sub":"서브태스크","owner":"담당자","start":"YYYY-MM-DD","end":"YYYY-MM-DD","priority":"high","phase":"프리런칭"}]}]}
+
+규칙: 날짜는 ${start}~${end} 범위, 팀원 ${team} 적절히 배분, 최소 6카테고리 25태스크 이상, priority는 high/medium/low, phase는 기획/프리런칭/본런칭/마무리 중 하나.`;
+
+  try{
+    const json=await callClaude(prompt);
+    const d=JSON.parse(json);
+    window._wbs=d;
+    renderWBS(d);
+  }catch(e){
+    document.getElementById('wbs-out').innerHTML=`<div class="card" style="color:var(--accent3)">오류: ${e.message}<br><small style="color:var(--muted);margin-top:6px;display:block">콘솔에서 자세한 오류를 확인하세요</small></div>`;
+    console.error(e);
+  }finally{btn.disabled=false;btn.textContent='WBS 생성';}
+}
+
+function renderWBS(d){
+  let h=`<div class="card">
+  <div class="rh">
+    <div class="rt">📊 ${d.title} <span style="color:var(--muted);font-size:12px;font-weight:400">${d.period}</span></div>
+    <div style="display:flex;gap:7px;align-items:center;">
+      <button class="itab on" onclick="sv('t',this)">표</button>
+      <button class="itab" onclick="sv('g',this)">간트차트</button>
+      <button class="cbtn" onclick="copyCSV()">📋 CSV</button>
+    </div>
+  </div>
+  <div id="tv">
+  <div class="twrap"><table><thead><tr>
+    <th>No</th><th>카테고리</th><th>메인 태스크</th><th>서브 태스크</th>
+    <th>담당자</th><th>시작일</th><th>종료일</th><th>우선순위</th><th>단계</th>
+  </tr></thead><tbody>`;
+  d.categories.forEach(cat=>{
+    h+=`<tr class="ccat"><td colspan="9">${cat.emoji} ${cat.name}</td></tr>`;
+    cat.tasks.forEach(t=>{
+      const pc=t.priority==='high'?'var(--accent3)':t.priority==='medium'?'#ffc107':'var(--accent2)';
+      const pl=t.priority==='high'?'높음':t.priority==='medium'?'중간':'낮음';
+      const ow=(t.owner||'').split(/[,\/]/).map(o=>`<span class="bp2">${o.trim()}</span>`).join('');
+      h+=`<tr><td style="color:var(--muted)">${t.id}</td><td style="color:var(--muted);font-size:11px">${cat.name}</td>
+      <td style="font-weight:600">${t.main}</td><td style="color:var(--muted)">${t.sub}</td>
+      <td>${ow}</td><td style="white-space:nowrap">${t.start}</td><td style="white-space:nowrap">${t.end}</td>
+      <td style="color:${pc};font-weight:700;font-size:12px">${pl}</td>
+      <td><span style="font-size:11px;padding:2px 7px;border-radius:4px;background:rgba(108,99,255,.1);color:var(--accent)">${t.phase}</span></td></tr>`;
+    });
+  });
+  h+=`</tbody></table></div></div>
+  <div id="gv" style="display:none">${buildGantt(d)}</div>
+  </div>`;
+  document.getElementById('wbs-out').innerHTML=h;
+}
+
+function buildGantt(d){
+  const all=[];
+  d.categories.forEach(cat=>{all.push({isCat:true,name:cat.emoji+' '+cat.name});cat.tasks.forEach(t=>all.push({isCat:false,...t}));});
+  const ss=all.filter(t=>t.start).map(t=>new Date(t.start).getTime());
+  const es=all.filter(t=>t.end).map(t=>new Date(t.end).getTime());
+  if(!ss.length)return'<p style="color:var(--muted);padding:20px">날짜 정보가 없습니다</p>';
+  const mn=new Date(Math.min(...ss)); mn.setDate(mn.getDate()-1);
+  const mx=new Date(Math.max(...es)); mx.setDate(mx.getDate()+1);
+  const days=[];for(let x=new Date(mn);x<=mx;x.setDate(x.getDate()+1))days.push(new Date(x));
+  const cols=['#6c63ff','#00d4aa','#ff6b6b','#ffc107','#4ecdc4','#a78bfa','#f472b6'];
+  let ci=-1,h=`<div class="gwrap"><div style="font-size:11px;color:var(--muted);margin-bottom:6px">※ 가로 스크롤로 전체 일정 확인</div>`;
+  h+=`<div class="g-hdr"><div class="g-lc">태스크</div><div class="g-dates">`;
+  days.forEach(day=>{const w=day.getDay()===0||day.getDay()===6;h+=`<div class="g-dc${w?' we':''}">` +`${day.getMonth()+1}/${day.getDate()}</div>`;});
+  h+=`</div></div>`;
+  all.forEach(task=>{
+    if(task.isCat){ci++;h+=`<div class="g-row"><div class="g-rl cat">${task.name}</div><div class="g-rb">${days.map(d2=>{const w=d2.getDay()===0||d2.getDay()===6;return`<div class="g-d${w?' we':''}"></div>`;}).join('')}</div></div>`;return;}
+    const col=cols[ci%cols.length];
+    const ts=new Date(task.start),te=new Date(task.end);
+    const bi=days.findIndex(x=>x.toDateString()===ts.toDateString());
+    const ei=days.findIndex(x=>x.toDateString()===te.toDateString());
+    const dw=32,bl=bi>=0?bi*dw:0,bw=bi>=0&&ei>=0?(ei-bi+1)*dw-4:dw;
+    h+=`<div class="g-row"><div class="g-rl" title="${task.sub}">${task.sub||task.main}</div><div class="g-rb" style="position:relative">${days.map(d2=>{const w=d2.getDay()===0||d2.getDay()===6;return`<div class="g-d${w?' we':''}"></div>`;}).join('')}${bi>=0?`<div class="g-bar" style="left:${bl+2}px;width:${bw}px;background:${col}22;border:1px solid ${col};color:${col}">${task.owner||''}</div>`:''}</div></div>`;
+  });
+  h+=`</div>`;return h;
+}
+
+function sv(v,el){
+  document.getElementById('tv').style.display=v==='t'?'block':'none';
+  document.getElementById('gv').style.display=v==='g'?'block':'none';
+  document.querySelectorAll('.itab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function copyCSV(){
+  if(!window._wbs)return;
+  let c='No,카테고리,메인태스크,서브태스크,담당자,시작일,종료일,우선순위,단계\n';
+  window._wbs.categories.forEach(cat=>cat.tasks.forEach(t=>{c+=`${t.id},${cat.name},${t.main},${t.sub},${t.owner},${t.start},${t.end},${t.priority},${t.phase}\n`;}));
+  navigator.clipboard.writeText(c).then(()=>{const b=document.querySelector('.cbtn');b.textContent='✅ 복사됨';setTimeout(()=>b.textContent='📋 CSV',2000);});
+}
+</script>
+</body>
+</html>

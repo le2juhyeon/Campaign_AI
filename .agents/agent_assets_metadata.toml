@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "0AVEHDX-Eg8pHuAoZBeys"
+uri = "file://exports/campaign-ai-source.tar.gz"
+type = "unspecified"
+title = "Campaign AI 전체 소스 코드"

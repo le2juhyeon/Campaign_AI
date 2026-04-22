@@ -1,0 +1,15 @@
+packages:
+  "framer-motion": "For fluid, premium animations and layout transitions"
+  "lucide-react": "Beautiful, consistent iconography"
+  "date-fns": "For date manipulation in Gantt chart"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for intelligently merging Tailwind classes"
+
+images:
+  - path: "artifacts/campaign-ai/public/images/hero-glow.png"
+    description: "Subtle abstract dark gradient mesh with deep purple (#6c63ff) and teal (#00d4aa) glowing light leaks, perfect for a dark mode background"
+    aspect_ratio: "16:9"
+
+notes:
+  - Expects @workspace/api-client-react to provide useAnalyzeQA, useGenerateWBS, useListQAHistory, etc.
+  - Dark mode is forced globally via CSS variables.
